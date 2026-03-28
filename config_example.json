@@ -1,7 +1,23 @@
 {
-  "token": "GITHUB_TOKEN_HERE",
-  "repos": [
-    ["robertu94", "libpressio"],
-    ["robertu94", "libpressio_opt"]
+  "db_path": "repostats.db",
+  "projects": [
+    {
+      "owner": "robertu94",
+      "repo": "libpressio",
+      "github_token": "YOUR_GITHUB_TOKEN",
+      "cratesio": [
+        { "package": "libpressio" }
+      ],
+      "pypi": [
+        { "package": "libpressio" }
+      ],
+      "groups": ["compression", "research"]
+    },
+    {
+      "owner": "robertu94",
+      "repo": "libpressio_opt",
+      "github_token": "YOUR_GITHUB_TOKEN",
+      "groups": ["optimization"]
+    }
   ]
 }

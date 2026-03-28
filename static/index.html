@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RepoStats Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .filter-section {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col">
+    <nav class="bg-blue-600 text-white p-4 shadow-md">
+        <h1 class="text-2xl font-bold">RepoStats Dashboard</h1>
+    </nav>
+
+    <div class="flex flex-1 overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-80 bg-white shadow-lg p-4 flex flex-col overflow-y-auto">
+            <div class="mb-6">
+                <h2 class="text-lg font-semibold mb-2">Date Range</h2>
+                <div class="space-y-2">
+                    <div class="flex space-x-2">
+                        <button onclick="setDateRange('week')" class="flex-1 bg-gray-200 hover:bg-gray-300 py-1 px-2 rounded text-sm transition">Last Week</button>
+                        <button onclick="setDateRange('year')" class="flex-1 bg-gray-200 hover:bg-gray-300 py-1 px-2 rounded text-sm transition">Last Year</button>
+                    </div>
+                    <button onclick="setDateRange('ytd')" class="w-full bg-gray-200 hover:bg-gray-300 py-1 px-2 rounded text-sm transition">Year to Date</button>
+                    <div class="grid grid-cols-2 gap-2 mt-2">
+                        <div>
+                            <label class="block text-xs text-gray-500 uppercase">Start</label>
+                            <input type="date" id="start-date" class="w-full border rounded p-1 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-500 uppercase">End</label>
+                            <input type="date" id="end-date" class="w-full border rounded p-1 text-sm">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="series-container" class="space-y-4 flex-1">
+                <div class="series-config border p-3 rounded bg-gray-50" id="series-0">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="font-medium">Series 1</h3>
+                        <input type="text" placeholder="Label" class="series-label border rounded px-2 py-1 text-sm w-32" value="All Packages">
+                    </div>
+                    
+                    <div class="mb-2">
+                        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Sources</label>
+                        <div id="sources-0" class="filter-section space-y-1 text-sm border bg-white p-2 rounded"></div>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Groups</label>
+                        <div id="groups-0" class="filter-section space-y-1 text-sm border bg-white p-2 rounded"></div>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Repositories</label>
+                        <div id="repos-0" class="filter-section space-y-1 text-sm border bg-white p-2 rounded"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 space-y-2">
+                <button onclick="addSeries()" class="w-full bg-green-500 hover:bg-green-600 text-white py-2 rounded font-medium transition">+ Add Comparison Series</button>
+                <button onclick="updateChart()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded font-bold shadow-md transition">Update View</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-6 overflow-y-auto">
+            <div class="bg-white p-4 rounded-lg shadow-md mb-6 h-[500px]">
+                <canvas id="mainChart"></canvas>
+            </div>
+
+            <div class="bg-white p-4 rounded-lg shadow-md overflow-hidden">
+                <h2 class="text-xl font-bold mb-4">Data Breakdown</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse" id="data-table">
+                        <thead>
+                            <tr class="bg-gray-50 border-b">
+                                <th class="p-2">Date</th>
+                                <!-- Dynamic headers will be inserted here -->
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data will be inserted here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

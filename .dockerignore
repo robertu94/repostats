@@ -2,5 +2,4 @@ Dockerfile
 target
 *_config.json
 *.db
-Cargo.lock
-
+.git
