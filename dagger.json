@@ -1,5 +1,9 @@
 {
   "name": "repostats",
-  "sdk": "python",
-  "source": "dagger"
+  "engineVersion": "v0.20.3",
+  "sdk": {
+    "source": "python"
+  },
+  "source": "dagger",
+  "disableDefaultFunctionCaching": true
 }
