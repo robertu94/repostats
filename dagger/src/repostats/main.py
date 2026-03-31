@@ -1,28 +1,32 @@
 import dagger
-import typing as t
 from dagger import dag, function, object_type, DefaultPath, CacheSharingMode
+from typing import Annotated
 
 @object_type
 class Repostats:
     @function
-    def build_binaries(self, source: t.Annotated[dagger.Directory, DefaultPath('/')]) -> dagger.Directory:
+    def build_binaries(self, source: Annotated[dagger.Directory, DefaultPath('/')]) -> dagger.Directory:
         """
         Builds the collector and web binaries using Rust.
         """
         apk = dag.cache_volume('apk')
         cargodeps = dag.cache_volume('cargodeps')
         cargocache = dag.cache_volume('cargocache')
+        appcache = dag.cache_volume('appcache')
         return (
             dag.container()
             .from_("rust:1.94-alpine3.20")
             .with_mounted_cache('/var/cache/apk', apk, sharing=CacheSharingMode.LOCKED)
             .with_mounted_cache('/app/release/deps', cargodeps, sharing=CacheSharingMode.LOCKED)
             .with_mounted_cache('/var/cache/cargo', cargocache, sharing=CacheSharingMode.LOCKED)
+            .with_mounted_cache('/usr/src/repostats/target', appcache, sharing=CacheSharingMode.LOCKED)
             .with_exec(["apk", "add", "libgcc", "openssl-dev", "openssl", "sqlite-libs", "ca-certificates", "tzdata"])
-            .with_mounted_directory("/usr/src/repostats", source)
+            .with_directory("/usr/src/repostats", source)
             .with_workdir("/usr/src/repostats")
+            .with_mounted_cache('/usr/src/repostats/target', appcache, sharing=CacheSharingMode.LOCKED)
             .with_exec(["cargo", "build", "--release"])
-            .directory("/usr/src/repostats/target/release")
+            .with_exec(["cp", "target/release", "app_release"])
+            .directory("app_release")
         )
 
     @function
@@ -40,12 +44,12 @@ class Repostats:
         )
 
     @function
-    def collector(self, source: t.Annotated[dagger.Directory, DefaultPath('/')]) -> dagger.Container:
+    def collector(self, source: Annotated[dagger.Directory, DefaultPath('/')]) -> dagger.Container:
         """
         Returns a container configured to run the repostats-collector.
         """
         bin_dir = self.build_binaries(source)
-        
+
         return (
             self.runtime_base()
             .with_file("/app/repostats-collector", bin_dir.file("repostats-collector"))
@@ -54,12 +58,12 @@ class Repostats:
         )
 
     @function
-    def web(self, source: t.Annotated[dagger.Directory,DefaultPath("/")]) -> dagger.Container:
+    def web(self, source: Annotated[dagger.Directory,DefaultPath("/")]) -> dagger.Container:
         """
         Returns a container configured to run the repostats-web server.
         """
         bin_dir = self.build_binaries(source)
-        
+
         return (
             self.runtime_base()
             .with_file("/app/repostats-web", bin_dir.file("repostats-web"))
